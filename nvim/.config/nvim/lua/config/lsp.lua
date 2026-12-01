@@ -144,6 +144,7 @@ local servers = {
 		},
 	},
 	rust_analyzer = {},
+	cssls = {},
 	vtsls = {
 		filetypes = tsserver_filetypes,
 		on_attach = on_typescript_attach,
