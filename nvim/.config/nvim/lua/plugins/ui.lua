@@ -154,6 +154,15 @@ local grep_source_base = vim.tbl_extend("force", path_footer, {
 	filter = { transform = tests_filter_transform },
 })
 
+-- Full screen when the editor is small; a slightly larger float than the 0.9 default otherwise.
+-- Snacks re-evaluates this on VimResized, so the float adapts when the terminal is resized.
+local function lazygit_size()
+	if vim.o.columns < 160 or vim.o.lines < 45 then
+		return 0
+	end
+	return 0.95
+end
+
 require("snacks").setup({
 	dashboard = {
 		enabled = true,
@@ -239,6 +248,10 @@ require("snacks").setup({
 	},
 	lazygit = {
 		enabled = true,
+		win = {
+			width = lazygit_size,
+			height = lazygit_size,
+		},
 	},
 	gh = {},
 	scratch = {},
