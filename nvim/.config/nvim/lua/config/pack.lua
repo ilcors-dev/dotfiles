@@ -49,4 +49,5 @@ vim.pack.add({
 	{ src = gh("saghen/blink.cmp"), version = vim.version.range("1") },
 	gh("stevearc/conform.nvim"),
 	gh("windwp/nvim-autopairs"),
+	gh("windwp/nvim-ts-autotag"),
 }, { confirm = false, load = true })
