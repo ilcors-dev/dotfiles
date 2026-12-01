@@ -4,7 +4,7 @@
 
 ### Issue tracker
 
-Issues live as local markdown files under `.scratch/<feature>/`. See `docs/agents/issue-tracker.md`.
+Issues live as local markdown files under `.agents/notes/<feature>/`, ignored by Git. Keep work local by default: do not push branches or create GitHub issues or PRs unless the user asks in the current conversation. See `docs/agents/issue-tracker.md`.
 
 ### Triage labels
 
