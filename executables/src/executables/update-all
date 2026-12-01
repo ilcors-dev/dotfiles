@@ -5,6 +5,14 @@ set -euo pipefail
 
 step() { printf '\n==> %s\n' "$1"; }
 
+# Run a Lua chunk in headless Neovim. Neovim exits 0 after a failed `+lua` command,
+# so the chunk runs in pcall and a Lua error exits with status 1.
+nvim_lua() {
+	nvim --headless \
+		-c "lua local ok, err = pcall(function() $1 end) if not ok then io.stderr:write(tostring(err), '\n') vim.cmd('cquit 1') end" \
+		-c qa
+}
+
 step "Homebrew"
 brew update
 brew upgrade
@@ -14,13 +22,19 @@ step "uv tools"
 uv tool upgrade --all
 
 step "Neovim plugins"
-nvim --headless "+lua vim.pack.update(nil, { force = true })" +qa
+nvim_lua "vim.pack.update(nil, { force = true })"
 
 step "Mason packages"
-nvim --headless +MasonToolsUpdateSync +qa
+# mason-tool-installer only notifies on a failed install; collect failures from the registry.
+nvim_lua "
+	local failed = {}
+	require('mason-registry'):on('package:install:failed', function(pkg) table.insert(failed, pkg.name) end)
+	vim.cmd('MasonToolsUpdateSync')
+	if #failed > 0 then error('Mason packages failed to install: ' .. table.concat(failed, ', ')) end
+"
 
 step "Tree-sitter parsers"
-nvim --headless "+lua require('nvim-treesitter').update():wait(300000)" +qa
+nvim_lua "assert(require('nvim-treesitter').update():wait(300000), 'Tree-sitter parser update failed')"
 
 dotfiles="$HOME/src/dotfiles"
 if ! git -C "$dotfiles" diff --quiet -- nvim/.config/nvim/nvim-pack-lock.json; then
