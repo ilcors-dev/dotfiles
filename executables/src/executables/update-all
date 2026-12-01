@@ -1,0 +1,28 @@
+#!/bin/bash
+# Update every tool this dotfiles repo installs: Homebrew, uv tools, Neovim plugins,
+# Mason packages, and Tree-sitter parsers.
+set -euo pipefail
+
+step() { printf '\n==> %s\n' "$1"; }
+
+step "Homebrew"
+brew update
+brew upgrade
+brew cleanup
+
+step "uv tools"
+uv tool upgrade --all
+
+step "Neovim plugins"
+nvim --headless "+lua vim.pack.update(nil, { force = true })" +qa
+
+step "Mason packages"
+nvim --headless +MasonToolsUpdateSync +qa
+
+step "Tree-sitter parsers"
+nvim --headless "+lua require('nvim-treesitter').update():wait(300000)" +qa
+
+dotfiles="$HOME/src/dotfiles"
+if ! git -C "$dotfiles" diff --quiet -- nvim/.config/nvim/nvim-pack-lock.json; then
+	printf '\nnvim-pack-lock.json changed in %s; commit it.\n' "$dotfiles"
+fi
