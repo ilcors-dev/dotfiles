@@ -11,7 +11,7 @@ composer:
 theme:
   dark: titanium
   light: light
-setupVersion: 2
+setupVersion: 3
 cycleOrder:
   - default
 hideThinkingBlock: false
@@ -47,6 +47,7 @@ statusLine:
       showUntracked: false
   transparent: false
   compactThinkingLevel: true
+  showHookStatus: true
 textVerbosity: low
 personality: pragmatic
 advisor:
@@ -62,6 +63,7 @@ readLineNumbers: true
 tui:
   vimMode: true
   vimModeDisplay: text
+  tight: false
 modelPresets:
   personal:
     modelRoles:
@@ -95,4 +97,8 @@ contextFiles:
   extra:
     - AGENTS.local.md
 claudeResets:
-  autoRedeem: "no"
+  autoRedeem5h: "yes"
+  autoRedeemWeekly: "yes"
+codexResets:
+  autoRedeem5h: "yes"
+  autoRedeemWeekly: "yes"
