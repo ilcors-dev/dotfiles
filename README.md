@@ -1,23 +1,49 @@
 # dotfiles
 
-Managed using GNU stow.
+Managed using GNU stow. Works on macOS and Debian-based Linux.
 
-Run `bootstrap.sh` to bootstrap base stuff and then:
+## Install
 
-```bash
-brew install stow
-```
-
-To STOW user dotfiles, run from the root of this folder
+Clone this repository to `~/src/dotfiles`, then run:
 
 ```bash
-stow -vv -t ~ nvim zsh ghostty starship lazygit executables opencode git tuicr launchd
-stow --no-folding -vv -t ~ agents omp
+./bootstrap.sh [module ...]
 ```
 
-The `launchd` package installs `~/Library/LaunchAgents/dev.ilcors.powerlog.plist`,
+The script installs the system prerequisites (`apt` on Linux), Homebrew, and
+the core tools. Then it links the core packages into `~`:
+`zsh starship nvim executables` and, with `--no-folding`,
+`git lazygit agents omp`. On Linux it also sets zsh as the login shell.
+
+Optional modules are installed only when you name them:
+
+| Module | Platform | Content |
+|---|---|---|
+| `ghostty` | macOS, Linux | Ghostty configuration; terminal fonts on macOS. On Linux, `wl-clipboard` and `xclip` for the Neovim clipboard (install Ghostty and fonts by hand) |
+| `powerlog` | macOS | `power-log`, `power-report`, and the launchd agent that samples every 60s |
+| `keyboard-layouts` | macOS | EurKey layout in `/Library/Keyboard Layouts` (asks for sudo) |
+
+The script saves the named modules to `~/.config/dotfiles/modules`. Later runs
+without arguments reuse that list. Run the script again at any time; every step
+is idempotent.
+
+Over SSH, Neovim copies to the local clipboard with OSC 52. `p` pastes the last
+Neovim yank; paste the local clipboard with the terminal paste shortcut.
+
+`update-all` (from `executables`) upgrades every installed Homebrew package,
+uv tools, Neovim plugins, Mason packages, and Tree-sitter parsers.
+
+The `git` package links the shared settings to `~/.config/git/config`. Keep
+the identity and signing settings in `~/.gitconfig`, which stays local:
+`git config --global` and `setup-git-signing.sh` write there.
+
+To unlink a package: `stow -D -t ~ <package>`.
+
+## powerlog
+
+The `powerlog` module installs `~/Library/LaunchAgents/dev.ilcors.powerlog.plist`,
 which runs `power-log` every 60s into `~/.local/share/powerlog/` (untracked).
-Enable with `launchctl bootstrap "gui/$(id -u)" ~/Library/LaunchAgents/dev.ilcors.powerlog.plist`.
+The bootstrap loads the agent with `launchctl bootstrap`.
 `power-report [days]` prints day-by-day kWh with an ASCII chart.
 CSV schema (`~/.local/share/powerlog/power-<year>.csv`):
 | column | unit | meaning |
@@ -31,11 +57,9 @@ CSV schema (`~/.local/share/powerlog/power-<year>.csv`):
 Rules: kWh from accumulator deltas only; backward step (wrap or SMC reset) → new
 segment, gap Δ=0 + flagged; sleep needs no interpolation (SMC counts through it).
 
-The `agents` package installs shared skills into `~/.agents/skills`.
+## Agents and omp
 
-The `opencode` package installs the tracked global configuration, local plugins,
-and their dependency manifest. On first startup, OpenCode installs the npm
-plugins from `opencode.json`.
+The `agents` package installs shared skills into `~/.agents/skills`.
 
 The `omp` package links `~/.omp/agent/config.yml`, `~/.omp/agent/AGENTS.md`,
 `~/.omp/agent/writer.md`;
@@ -44,8 +68,8 @@ logs out of the repository. omp writes `/settings` changes through the link, so
 they show up as diffs here. `AGENTS.md` holds the user-level instructions for
 every omp session and subagent; it imports `writer.md`, which imports the
 `write-docs` skill from `agents`, so stow `agents` together with `omp`.
-`bootstrap.sh` installs omp with Bun, the rtk extension, and the
-`pi-rtk-optimizer` plugin. `omp/.stow-local-ignore` keeps omp's untracked
+`bootstrap.sh` installs omp with Bun and the rtk extension.
+`omp/.stow-local-ignore` keeps omp's untracked
 `config.yml.lock` out of the stow.
 Provider logins and MCP OAuth tokens live in `~/.omp/agent/agent.db` and are
 not tracked: run `/login` after restoring.
@@ -63,16 +87,3 @@ The default agent executable for the `<leader>o1`, `<leader>o2`, and
 vim.g.terminal_manager_agent_command = "omp"
 ```
 
-To STOW system keyboard layouts (requires sudo)
-
-```bash
-sudo stow -vv -d "$HOME/src/dotfiles" -t "/Library/Keyboard Layouts" keyboard-layouts
-```
-
-To UNSTOW
-
-```bash
-stow -vv -t ~ -D nvim zsh ghostty starship lazygit executables opencode git tuicr launchd
-stow --no-folding -vv -t ~ -D agents omp
-sudo stow -vv -d "$HOME/src/dotfiles" -t "/Library/Keyboard Layouts" -D keyboard-layouts
-```

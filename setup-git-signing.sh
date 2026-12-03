@@ -11,8 +11,8 @@ Examples:
   ./setup-git-signing.sh id_ed25519
 
 This script:
-  - installs gnupg and pinentry-mac with Homebrew
-  - configures gpg-agent to use pinentry-mac
+  - on macOS, installs gnupg and pinentry-mac with Homebrew and configures
+    gpg-agent to use pinentry-mac
   - enables Git SSH commit signing globally
   - sets the default signing key from ~/.ssh/<default-key-name>.pub
   - optionally overrides the signing key for repos under override-repo-path
@@ -68,7 +68,7 @@ if [[ $# -ne 1 && $# -ne 3 ]]; then
 	exit 1
 fi
 
-if ! command -v brew >/dev/null 2>&1; then
+if [[ "$(uname -s)" == Darwin ]] && ! command -v brew >/dev/null 2>&1; then
 	fail "Homebrew is required. Install it first or run bootstrap.sh before this script."
 fi
 
@@ -79,19 +79,25 @@ if [[ ! -f "$default_pub" ]]; then
 	fail "Missing SSH public key: $default_pub"
 fi
 
-brew install gnupg pinentry-mac
+mkdir -p "$HOME/.config/git"
+# Keep `git config --global` off the stowed ~/.config/git/config link.
+[[ -e "$HOME/.gitconfig" ]] || touch "$HOME/.gitconfig"
 
-pinentry_path="$(command -v pinentry-mac || true)"
-if [[ -z "$pinentry_path" ]]; then
-	fail "pinentry-mac was not found after installation"
+if [[ "$(uname -s)" == Darwin ]]; then
+	brew install gnupg pinentry-mac
+
+	pinentry_path="$(command -v pinentry-mac || true)"
+	if [[ -z "$pinentry_path" ]]; then
+		fail "pinentry-mac was not found after installation"
+	fi
+
+	mkdir -p "$HOME/.gnupg"
+	chmod 700 "$HOME/.gnupg"
+
+	printf 'pinentry-program %s\n' "$pinentry_path" > "$HOME/.gnupg/gpg-agent.conf"
+	chmod 600 "$HOME/.gnupg/gpg-agent.conf"
+	gpgconf --kill gpg-agent || true
 fi
-
-mkdir -p "$HOME/.gnupg" "$HOME/.config/git"
-chmod 700 "$HOME/.gnupg"
-
-printf 'pinentry-program %s\n' "$pinentry_path" > "$HOME/.gnupg/gpg-agent.conf"
-chmod 600 "$HOME/.gnupg/gpg-agent.conf"
-gpgconf --kill gpg-agent || true
 
 allowed_signers="$HOME/.config/git/allowed_signers"
 append_unique_line "$allowed_signers" "$(signer_line_from_pub "$default_pub")"
