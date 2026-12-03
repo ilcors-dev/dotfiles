@@ -135,6 +135,10 @@ vim.api.nvim_create_autocmd("FileType", {
 	end,
 })
 
--- simplemd is developed locally; vim.pack has no local-path source
-vim.opt.rtp:prepend(vim.fn.expand("~/src/simplemd"))
-require("simplemd").setup()
+-- simplemd is developed locally; vim.pack has no local-path source.
+-- Machines without the checkout skip it.
+local simplemd_path = vim.fn.expand("~/src/simplemd")
+if vim.uv.fs_stat(simplemd_path) then
+	vim.opt.rtp:prepend(simplemd_path)
+	require("simplemd").setup()
+end
