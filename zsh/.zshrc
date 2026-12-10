@@ -63,5 +63,3 @@ export PATH="$BUN_INSTALL/bin:$PATH"
 
 # Added by Antigravity CLI installer
 export PATH="/Users/ilcors-dev/.local/bin:$PATH"
-
-. "$HOME/.config/laravel-cli/env.sh"
