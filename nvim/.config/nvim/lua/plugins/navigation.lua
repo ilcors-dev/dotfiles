@@ -14,6 +14,16 @@ require("neo-tree").setup({
 			enabled = true, -- reveal and focus the current buffer's file in the tree
 			leave_dirs_open = false, -- collapse directories that auto-expand when focus moves away
 		},
+		commands = {
+			-- Opens the node in the OS default application (browser for HTML,
+			-- Preview for images and PDFs, Finder for directories).
+			system_open = function(state)
+				local _, err = vim.ui.open(state.tree:get_node():get_id())
+				if err then
+					vim.notify(err, vim.log.levels.ERROR)
+				end
+			end,
+		},
 		components = {
 			name = function(config, node, state)
 				local name = common_components.name(config, node, state)
@@ -26,6 +36,7 @@ require("neo-tree").setup({
 		window = {
 			mappings = {
 				["\\"] = "close_window",
+				["gx"] = "system_open",
 			},
 			position = "right",
 		},
