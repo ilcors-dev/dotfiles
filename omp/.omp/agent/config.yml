@@ -1,6 +1,5 @@
 modelRoles:
   advisor: openai-codex/gpt-6.1-sol:auto
-  default: anthropic/claude-opus-5-5
   commit: openai-codex/gpt-6-luna:auto
   task: anthropic/claude-sonnet-5-5:auto
   tiny: openai-codex/gpt-6-luna:auto
@@ -16,7 +15,7 @@ cycleOrder:
   - default
 hideThinkingBlock: false
 display:
-  hideToolActivity: false
+  toolActivity: detailed
 dev:
   autoqaConsent: granted
 defaultThinkingLevel: auto
