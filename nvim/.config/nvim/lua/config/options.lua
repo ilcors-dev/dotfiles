@@ -48,10 +48,13 @@ vim.o.tabstop = 2
 vim.o.softtabstop = 2
 vim.o.shiftwidth = 2
 
--- Over SSH there is no local clipboard tool, and Nvim falls back to OSC 52 only
--- when 'clipboard' is empty. Copy through OSC 52 to the local terminal; paste
--- from the unnamed register, because OSC 52 reads make the terminal prompt.
-if vim.env.SSH_TTY then
+-- A remote session has no local clipboard tool, and Nvim falls back to OSC 52
+-- only when 'clipboard' is empty. Copy through OSC 52 to the local terminal;
+-- paste from the unnamed register, because terminals refuse or prompt on OSC 52
+-- reads. SSH_TTY is absent when a daemon starts the shell (Tern remote, mosh,
+-- tmux), so a host without a display also counts as remote.
+local has_display = vim.fn.has("mac") == 1 or vim.env.DISPLAY or vim.env.WAYLAND_DISPLAY
+if vim.env.SSH_TTY or not has_display then
 	local osc52 = require("vim.ui.clipboard.osc52")
 	local function paste()
 		return { vim.fn.split(vim.fn.getreg(""), "\n"), vim.fn.getregtype("") }

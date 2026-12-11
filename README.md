@@ -27,8 +27,9 @@ The script saves the named modules to `~/.config/dotfiles/modules`. Later runs
 without arguments reuse that list. Run the script again at any time; every step
 is idempotent.
 
-Over SSH, Neovim copies to the local clipboard with OSC 52. `p` pastes the last
-Neovim yank; paste the local clipboard with the terminal paste shortcut.
+On a remote host (SSH, or a Linux host without a display), Neovim copies to the
+local clipboard with OSC 52. `p` pastes the last Neovim yank; paste the local
+clipboard with the terminal paste shortcut.
 
 `update-all` (from `executables`) upgrades every installed Homebrew package,
 uv tools, Neovim plugins, Mason packages, and Tree-sitter parsers.
